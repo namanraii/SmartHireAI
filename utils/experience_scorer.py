@@ -17,18 +17,26 @@ WEIGHTS = {
 MAX_EXPERIENCE_YEARS = 10.0  # Normalize to this ceiling
 
 
+# Degree patterns use word boundaries so ordinary words don't count as degrees
+# (e.g. "time " used to match "me " and score as a Master's, "mastered" matched "master").
+_PHD_RE = re.compile(r"\bph\.?\s?d\b|\bdoctorate\b")
+_MASTER_RE = re.compile(r"(?<!scrum )\bmaster'?s?\b|\bm\.?\s?tech\b|\bm\.?\s?sc\b|\bmba\b|\bm\.e\b")
+_BACHELOR_RE = re.compile(r"\bbachelor'?s?\b|\bb\.?\s?tech\b|\bb\.?\s?sc\b|\bbca\b|\bb\.e\b")
+_DIPLOMA_RE = re.compile(r"\bdiploma\b|\bassociate\b")
+
+
 def _education_score(resume_text: str) -> float:
     """
     Score education: PhD=1.0, Master=0.85, Bachelor=0.70, Diploma=0.50, Other=0.30
     """
     text = resume_text.lower()
-    if any(kw in text for kw in ["phd", "ph.d", "doctorate"]):
+    if _PHD_RE.search(text):
         return 1.0
-    if any(kw in text for kw in ["master", "m.tech", "m.sc", "mba", "m.e", "me "]):
+    if _MASTER_RE.search(text):
         return 0.85
-    if any(kw in text for kw in ["bachelor", "b.tech", "b.sc", "bca", "b.e", "be "]):
+    if _BACHELOR_RE.search(text):
         return 0.70
-    if any(kw in text for kw in ["diploma", "associate"]):
+    if _DIPLOMA_RE.search(text):
         return 0.50
     return 0.30
 
