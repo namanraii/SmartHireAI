@@ -26,7 +26,9 @@ def _flag(text: str, patterns: list, is_regex: bool = False) -> list:
             if re.search(p, text_lower):
                 found.append(p)
         else:
-            if re.search(r"\b" + re.escape(p) + r"\b", text_lower):
+            # Lookarounds instead of \b: terms ending in "." (e.g. "mr.") never
+            # matched with \b, because "." followed by a space is not a boundary.
+            if re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", text_lower):
                 found.append(p)
     return found
 
