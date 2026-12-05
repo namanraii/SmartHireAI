@@ -1,5 +1,5 @@
 """Tests for the resume bias/fairness flagger."""
-from utils.bias_detector import GENDERED_TERMS, _flag, detect_bias_flags
+from utils.bias_detector import ADDRESS_MARKERS, GENDERED_TERMS, _flag, detect_bias_flags
 
 
 def test_honorifics_with_trailing_period_are_flagged():
@@ -44,3 +44,18 @@ def test_short_resume_with_religion_and_photo_is_high_risk():
     assert result["risk_count"] == 6
     assert result["overall_risk"] == "HIGH"
     assert result["fairness_confidence_score"] == 40.0
+
+
+def test_single_word_street_address_is_flagged():
+    assert _flag("Lives at 221 Baker Street, London", ADDRESS_MARKERS, is_regex=True)
+
+
+def test_multi_word_street_address_is_flagged():
+    # Previously only one word was allowed between the number and the suffix.
+    for text in ("12 Old Mill Road", "1600 North Park Avenue", "7 Sector 21 Ring Rd"):
+        assert _flag(text, ADDRESS_MARKERS, is_regex=True), text
+
+
+def test_numbers_without_street_suffix_are_not_flagged():
+    text = "3 years building REST APIs; led 12 engineers on 2 data projects"
+    assert _flag(text, ADDRESS_MARKERS, is_regex=True) == []

@@ -14,7 +14,11 @@ BIAS_RISK_SCHOOLS = []  # Can be populated with known biased institution lists
 RELIGION_MARKERS = ["christian", "muslim", "hindu", "jewish", "sikh", "buddhist", "church"]
 AGE_MARKERS = [r"\b(born|dob|age|19\d{2}|20[01]\d)\b"]
 PHOTO_MARKERS = ["photo", "photograph", "picture", "image attached"]
-ADDRESS_MARKERS = [r"\b\d{1,5}\s\w+\s(street|st|avenue|ave|road|rd|lane|ln|blvd|boulevard)\b"]
+# House number, then one to three name words (e.g. "12 Old Mill Road"), then a
+# street suffix. A single \w+ only caught one-word names like "221 Baker Street".
+ADDRESS_MARKERS = [
+    r"\b\d{1,5}(?:\s+[a-z][\w'-]*){1,3}\s+(street|st|avenue|ave|road|rd|lane|ln|blvd|boulevard)\b"
+]
 
 
 def _flag(text: str, patterns: list, is_regex: bool = False) -> list:
