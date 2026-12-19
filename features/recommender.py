@@ -72,25 +72,33 @@ def get_recommendations(missing_skills: list, max_recs: int = 10) -> list:
     Generate skill recommendations for a list of missing skills.
     Each recommendation includes: skill, priority, resource URL, description.
     """
-    if not missing_skills:
+    if not missing_skills or max_recs <= 0:
         return []
 
     recommendations = []
-    for skill in missing_skills[:max_recs]:
-        skill_lower = skill.lower().strip()
-        resource = SKILL_RESOURCES.get(skill_lower, f"https://www.google.com/search?q=learn+{skill_lower.replace(' ', '+')}")
+    seen = set()
+    for skill in missing_skills:
+        skill_clean = skill.strip()
+        skill_lower = skill_clean.lower()
+        if not skill_lower or skill_lower in seen:
+            continue
+        seen.add(skill_lower)
+        resource = SKILL_RESOURCES.get(
+            skill_lower,
+            f"https://www.google.com/search?q=learn+{skill_lower.replace(' ', '+')}",
+        )
         priority = PRIORITY_MAP.get(skill_lower, "LOW")
         recommendations.append({
-            "skill": skill,
+            "skill": skill_clean,
             "priority": priority,
             "resource_url": resource,
-            "description": f"Learn {skill} to strengthen your profile for this role.",
+            "description": f"Learn {skill_clean} to strengthen your profile for this role.",
         })
 
-    # Sort by priority: HIGH > MEDIUM > LOW
+    # Sort by priority: HIGH > MEDIUM > LOW before truncating to max_recs
     priority_order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
     recommendations.sort(key=lambda x: priority_order.get(x["priority"], 3))
-    return recommendations
+    return recommendations[:max_recs]
 
 
 def generate_learning_path(missing_skills: list) -> dict:
